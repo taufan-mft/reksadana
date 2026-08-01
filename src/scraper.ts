@@ -94,20 +94,30 @@ async function fetchPage(page: number): Promise<RawFund[]> {
 // ─── Bareksa Fetcher ─────────────────────────────────────────────────────────
 
 async function fetchBareksaFund(id: number): Promise<Fund | null> {
-  const response = await axios.get<BareksaNavApiResponse>(BAREKSA_NAV_URL, {
-    headers: {
-      Accept: 'application/json',
-      'User-Agent': HEADERS['User-Agent'],
-    },
-    params: { id, cperiod: '1y' },
-    decompress: true,
-  });
+  let response: BareksaNavApiResponse;
+  try {
+    response = (
+      await axios.get<BareksaNavApiResponse>(BAREKSA_NAV_URL, {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': HEADERS['User-Agent'],
+        },
+        params: { id, cperiod: '1y' },
+        decompress: true,
+      })
+    ).data;
+  } catch (err) {
+    if (err instanceof AxiosError && (err.response?.status === 404 || err.response?.status === 422)) {
+      return null;
+    }
+    throw err;
+  }
 
-  if (!response.data?.status) {
+  if (!response?.status) {
     return null;
   }
 
-  const fundData = response.data.data?.datas?.[0];
+  const fundData = response.data?.datas?.[0];
   if (!fundData || !Array.isArray(fundData.nav) || fundData.nav.length === 0) {
     return null;
   }

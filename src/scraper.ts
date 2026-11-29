@@ -2,7 +2,7 @@ import axios, { AxiosError } from 'axios';
 import type { Stock, Fund, RawStockResponse, RawFund, ApiResponse, SbnApiResponse, SbnItem, BareksaNavApiResponse } from './types';
 import { decrypt } from './decrypt';
 
-const BAREKSA_NAV_URL = 'https://m.bareksa.com/ajax/mutualfund/nav/product/';
+const BAREKSA_NAV_URL = 'https://www.bareksa.com/ajax/mutualfund/nav/product1/';
 const BIBIT_API_URL = 'https://api.bibit.id/products/list';
 const BIBIT_STOCKS_API_URL = 'https://api.bibit.id/stocks/companies';
 const BIBIT_SBN_API_URL = 'https://api.bibit.id/sbn/products/histories';
@@ -101,8 +101,10 @@ async function fetchBareksaFund(id: number): Promise<Fund | null> {
         headers: {
           Accept: 'application/json',
           'User-Agent': HEADERS['User-Agent'],
+          'X-Requested-With': 'XMLHttpRequest',
+          Referer: `https://www.bareksa.com/id/data/reksadana/${id}/`,
         },
-        params: { id, cperiod: '1y' },
+        params: { id, cperiod: '1y', startdate: '', enddate: '', requested_page: 'profile.graph' },
         decompress: true,
       })
     ).data;
